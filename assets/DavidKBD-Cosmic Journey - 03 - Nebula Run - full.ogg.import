@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://clitv6n1wmdp4"
+path="res://.godot/imported/DavidKBD-Cosmic Journey - 03 - Nebula Run - full.ogg-b252629ed9af7196b076e73431dbdd8e.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/DavidKBD-Cosmic Journey - 03 - Nebula Run - full.ogg"
+dest_files=["res://.godot/imported/DavidKBD-Cosmic Journey - 03 - Nebula Run - full.ogg-b252629ed9af7196b076e73431dbdd8e.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

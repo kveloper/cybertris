@@ -1,0 +1,75 @@
+name: Deploy Cybertris to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install audio tools
+        run: python -m pip install -r tools/requirements.txt
+
+      - name: Install Godot and the single-threaded Web release template
+        env:
+          GODOT_VERSION: '4.7.2'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base="https://downloads.godotengine.org/?version=${GODOT_VERSION}&flavor=stable"
+          curl -fsSL --retry 3 "${base}&slug=linux.x86_64.zip&platform=linux.64" -o editor.zip
+          curl -fsSL --retry 3 "${base}&slug=export_templates.tpz&platform=templates" -o templates.tpz
+          unzip -q editor.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          chmod +x godot
+          ./godot --version
+          unzip -qj templates.tpz 'templates/web_nothreads_release.zip'
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Import and test the game
+        run: |
+          godot --headless --import
+          godot --headless --script tests/run.gd
+
+      - name: Export and validate the web build
+        run: python tools/build_web.py --template "$RUNNER_TEMP/web_nothreads_release.zip"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
