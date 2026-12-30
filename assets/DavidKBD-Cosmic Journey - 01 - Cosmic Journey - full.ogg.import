@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://8m5q5gca7afp"
+path="res://.godot/imported/DavidKBD-Cosmic Journey - 01 - Cosmic Journey - full.ogg-a3866545c22d967bac2ecc11feda59cf.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/DavidKBD-Cosmic Journey - 01 - Cosmic Journey - full.ogg"
+dest_files=["res://.godot/imported/DavidKBD-Cosmic Journey - 01 - Cosmic Journey - full.ogg-a3866545c22d967bac2ecc11feda59cf.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

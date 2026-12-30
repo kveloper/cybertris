@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04091c">
+<title>Cybertris</title>
+<link rel="icon" href="index.icon.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#030615;color:#ecfaff;overflow:hidden;touch-action:none}
+canvas{display:block;outline:none}
+#boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;background:radial-gradient(ellipse at 50% 52%,#0b2440,transparent 60%),#04091c;font:600 14px monospace;letter-spacing:2px;text-align:center}
+#boot[hidden],button[hidden]{display:none}
+h1{font:italic 1000 clamp(32px,8vw,84px) system-ui,sans-serif;letter-spacing:-.055em;margin:0 0 1rem;text-shadow:-2px -2px #22ecff,3px 3px #f437a9}
+progress{width:min(320px,75vw);height:8px;accent-color:#42faff}
+p{max-width:90vw;margin:1.5rem 0;text-transform:uppercase}
+button{font:inherit;padding:1rem 2rem;cursor:pointer;background:#42faff;color:#04091c;border:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Cybertris game"></canvas>
+<div id="boot">
+  <h1>CYBERTRIS</h1>
+  <progress id="bar" value="0" max="1" aria-label="Download progress"></progress>
+  <p id="message" role="status"></p>
+  <button id="reload" hidden></button>
+  <noscript>게임을 실행하려면 JavaScript를 켜세요. Enable JavaScript to play.</noscript>
+</div>
+<script src="$GODOT_URL"></script>
+<script>
+'use strict';
+const config = $GODOT_CONFIG;
+const boot = document.getElementById('boot');
+const bar = document.getElementById('bar');
+const message = document.getElementById('message');
+const reload = document.getElementById('reload');
+reload.onclick = () => location.reload();
+
+const localized = (ko, en) => document.documentElement.lang === 'en' ? en : ko;
+window.setCybertrisLanguage = language => {
+  document.documentElement.lang = language;
+  bar.setAttribute('aria-label', localized('다운로드 진행률', 'Download progress'));
+  document.getElementById('canvas').setAttribute('aria-label', localized('사이버트리스 게임', 'Cybertris game'));
+  try { localStorage.setItem('cybertris.language', language); } catch {}
+};
+let initialLanguage = 'ko';
+try { if (localStorage.getItem('cybertris.language') === 'en') initialLanguage = 'en'; } catch {}
+window.setCybertrisLanguage(initialLanguage);
+message.textContent = localized('불러오는 중', 'Loading');
+
+function report(text, label = localized('다시 시도', 'TRY AGAIN')) {
+  boot.hidden = false;
+  bar.hidden = true;
+  message.textContent = text;
+  reload.textContent = label;
+  reload.hidden = false;
+}
+
+async function start() {
+  if (location.protocol === 'file:') throw new Error(localized('웹 서버에서 게임을 열어 주세요.', 'Open the game from a web server.'));
+  if (Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED}).length) {
+    throw new Error(localized('WebGL 2와 WebAssembly를 지원하는 브라우저를 사용해 주세요.', 'Use a current browser with WebGL 2 and WebAssembly enabled.'));
+  }
+  const engine = new Engine(config);
+  await engine.startGame({
+    onProgress: (loaded, total) => {
+      if (!total) return;
+      bar.value = loaded / total;
+      message.textContent = loaded >= total ? localized('게임 시작 중', 'Starting game')
+        : localized('불러오는 중 ', 'Loading ') + Math.floor(bar.value * 100) + '%';
+    },
+    onExit: () => report(localized('플레이해 주셔서 감사합니다', 'Thanks for playing'), localized('다시 하기', 'PLAY AGAIN'))
+  });
+  boot.hidden = true;
+  document.getElementById('canvas').focus();
+}
+start().catch(error => {
+  console.error(error);
+  report(localized('게임을 불러오지 못했습니다.', 'Unable to load Cybertris') + ' ' + (error.message || ''));
+});
+</script>
+</body>
+</html>
