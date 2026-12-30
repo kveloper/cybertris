@@ -27,7 +27,10 @@ func _draw() -> void:
 
 func button_rect(i: int) -> Rect2:
 	match ui.mode:
-		"title": return Rect2(458,347 + i * 72,364,57)
+		"title":
+			if ui.OPTIONS.title[i] == "Language":
+				return Rect2(1056,32,188,52)
+			return Rect2(458,347 + i * 72,364,57)
 		"controls": return Rect2(376,159 + i * 49,528,40)
 		"display": return Rect2(348,275 + i * 65,584,51)
 		"sound": return Rect2(348,237 + i * 65,584,51)
@@ -71,11 +74,14 @@ func _buttons() -> void:
 			plate(rect,accent,accent.lightened(0.7))
 			for j in 3:
 				var p := Vector2(rect.end.x - 19 - j*9, center.y)
-				if value.is_empty():
+				if value.is_empty() and title != "Language":
 					draw_line(p + Vector2(4,-11), p + Vector2(-4,11), Color(INK,0.23 + j*0.22),5,true)
 		else:
 			plate(rect, Color("04091bf5"), Color(accent,0.65))
 			draw_line(rect.position + Vector2(0,16), Vector2(rect.position.x,rect.end.y - 4), accent,3)
+		if title == "Language":
+			label("ENGLISH" if ui.language == "ko" else "한국어",center,24,text_color)
+			continue
 		if ui.mode == "title":
 			icon(title, Vector2(rect.position.x+40,center.y), INK if selected else accent, 3)
 		if value.is_empty():
@@ -138,7 +144,7 @@ func _dialog() -> void:
 		var record: bool = ui.high > ui.previous_best
 		label("NEW HIGH SCORE" if record else "FINAL SCORE", Vector2(640,276),23,GOLD)
 		label("%07d" % ui.game.score,Vector2(640,312),40)
-		label("LEVEL %02d     LINES %03d" % [ui.game.level,ui.game.lines], Vector2(640,352),20,CYAN)
+		label(localize("LEVEL %02d     LINES %03d") % [ui.game.level,ui.game.lines], Vector2(640,352),20,CYAN)
 
 
 func _board() -> void:
@@ -244,4 +250,4 @@ func _hud() -> void:
 			var pressed: bool = ui.touch_actions.values().has(i)
 			plate(PADS[i],color if pressed else Color(INK,0.96),color,14,3)
 			var text_color := MUTED if i == ui.HOLD and not ready else WHITE
-			label(PAD_LABELS[i],PADS[i].get_center(),32,INK if pressed else text_color)
+			label(PAD_LABELS[i],PADS[i].get_center(),32,INK if pressed else text_color,0,120)

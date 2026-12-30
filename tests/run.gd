@@ -260,6 +260,21 @@ func run() -> void:
 	legacy.save(app.save_path)
 	root.add_child(app)
 	check(app.keys[0] == KEY_C and app.keys[app.PAUSE] == KEY_P and app.keys[app.HOLD] == KEY_H, "Preserve legacy bindings")
+	check(app.language == "ko" and app.view.localize("START GAME") == "게임 시작", "Korean for legacy saves")
+	key(KEY_UP)
+	key(KEY_ENTER)
+	check(app.language == "en" and app.mode == "title" and app.view.localize("SCORE") == "SCORE", "Switch to English")
+	app.language = "ko"
+	app._load_prefs()
+	check(app.language == "en" and app.keys[0] == KEY_C, "Restore language and migrated bindings")
+	var language_click := InputEventMouseButton.new()
+	language_click.position = app.view.button_rect(app.OPTIONS.title.find("Language")).get_center()
+	language_click.button_index = MOUSE_BUTTON_LEFT
+	language_click.pressed = true
+	app._input(language_click)
+	app._load_prefs()
+	check(app.language == "ko" and app.view.localize("SCORE") == "점수", "Switch back with pointer")
+	key(KEY_DOWN)
 	app.keys = app.DEFAULT_KEYS.duplicate()
 	app.set_physics_process(false)
 	check(app.track == 0 and app.music.stream.get_length()>1, "Title music")

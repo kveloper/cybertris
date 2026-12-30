@@ -46,7 +46,39 @@ func glow(at: Vector2, radius: Vector2, color: Color) -> void:
 	draw_texture_rect(light, Rect2(at - radius, radius * 2), false, color)
 
 
+const KOREAN := {
+	"START GAME": "게임 시작", "SETTINGS": "설정", "CREDITS": "만든 사람들", "EXIT": "종료",
+	"RESUME": "계속하기", "MAIN MENU": "메인 메뉴", "PLAY AGAIN": "다시 하기",
+	"CONTROLS": "조작법", "DISPLAY": "화면", "SOUND": "소리", "BACK": "뒤로",
+	"RESET KEYS": "기본 키로 복원", "Press a key": "키를 누르세요",
+	"Fullscreen": "전체 화면", "Screen shake": "화면 흔들림", "Ghost piece": "착지 위치 표시",
+	"BGM": "배경 음악", "BGM volume": "배경 음악 음량", "SFX volume": "효과음 음량",
+	"First track": "첫 곡", "Auto": "자동", "On": "켜짐", "Off": "꺼짐",
+	"Move left": "왼쪽 이동", "Move right": "오른쪽 이동", "Soft drop": "빠르게 내리기",
+	"Rotate CW": "시계 방향", "Rotate CCW": "반시계 방향", "Hard drop": "즉시 낙하",
+	"Hold": "보관", "Pause": "일시 정지",
+	"LEFT": "왼쪽", "RIGHT": "오른쪽", "DOWN": "아래", "CW": "시계 방향",
+	"CCW": "반시계 방향", "DROP": "낙하", "HOLD": "보관", "LOCKED": "잠김", "EMPTY": "비어 있음",
+	"NEXT": "다음", "SCORE": "점수", "HIGH SCORE": "최고 점수", "LEVEL": "레벨", "LINES": "지운 줄",
+	"PAUSE": "일시 정지", "PAUSED": "일시 정지", "GAME OVER": "게임 종료",
+	"NEW HIGH SCORE": "최고 기록 경신", "FINAL SCORE": "최종 점수",
+	"LEVEL %02d     LINES %03d": "레벨 %02d     지운 줄 %03d",
+	"CREATED BY": "제작", "MUSIC BY": "음악",
+	"Hit": "한 줄", "Dual": "두 줄", "Triple": "세 줄", "Cybertris": "사이버트리스",
+	"[UP/DOWN]  Navigate     [ENTER]  Select": "[위/아래]  이동     [Enter]  선택",
+	"[UP/DOWN]  Navigate     [ENTER]  Select     [ESC]  Back": "[위/아래]  이동     [Enter]  선택     [Esc]  뒤로",
+	"[LEFT/RIGHT]  Change     [ESC]  Back": "[왼쪽/오른쪽]  변경     [Esc]  뒤로",
+	"[ESC]  Cancel": "[Esc]  취소", "[ENTER]  Rebind     [ESC]  Back": "[Enter]  키 변경     [Esc]  뒤로",
+	"[ESC]  Back": "[Esc]  뒤로"
+}
+
+
+func localize(text: String) -> String:
+	return KOREAN.get(text, text) if ui.language == "ko" else text
+
+
 func label(s: String, pos: Vector2, size: int, color := WHITE, align := 0, limit := 0, outline := 0) -> void:
+	s = localize(s)
 	var width := FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	if limit > 0 and width > limit:
 		size = floori(size * limit / width)

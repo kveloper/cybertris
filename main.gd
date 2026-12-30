@@ -11,7 +11,7 @@ const DEFAULT_KEYS := [KEY_LEFT, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_Z, KEY_SPACE, 
 const CONTROLS := ["Move left", "Move right", "Soft drop", "Rotate CW", "Rotate CCW",
 	"Hard drop", "Hold", "Pause"]
 const OPTIONS := {
-	"title": ["Start Game", "Settings", "Credits", "Exit"],
+	"title": ["Start Game", "Settings", "Credits", "Exit", "Language"],
 	"pause": ["Resume", "Settings", "Main Menu"],
 	"over": ["Play Again", "Main Menu"],
 	"settings": ["Controls", "Display", "Sound", "Back"],
@@ -42,6 +42,7 @@ var muted := false
 var volume := 65
 var sfx_volume := 75
 var first_track := 0
+var language := "ko"
 var save_path := SAVE_PATH
 var touch_controls := false
 var touch_actions := {}
@@ -51,6 +52,7 @@ func _ready() -> void:
 	_load_prefs()
 	get_window().min_size = Vector2i(640, 360)
 	if OS.has_feature("web"):
+		_sync_web_language()
 		# Browsers require a user gesture for fullscreen. Stream long songs
 		# instead of decoding each entire track to a Web Audio sample.
 		fullscreen = false
@@ -77,6 +79,7 @@ func _load_prefs() -> void:
 	if cfg.load(save_path) != OK:
 		return
 	high = maxi(0, cfg.get_value("game", "best", 0))
+	language = "en" if cfg.get_value("game", "language", "ko") == "en" else "ko"
 	var codes = cfg.get_value("game", "keys", keys)
 	# Older saves ended with Pause. Keep custom bindings, even if C is taken.
 	if codes is Array and codes.size() == DEFAULT_KEYS.size() - 1:
@@ -100,8 +103,14 @@ func _save() -> void:
 	for field in ["keys", "fullscreen", "shake", "ghost", "muted", "volume", "sfx_volume", "first_track"]:
 		cfg.set_value("game", field, get(field))
 	cfg.set_value("game", "best", high)
+	cfg.set_value("game", "language", language)
 	if cfg.save(save_path) != OK:
 		push_warning("Unable to save Cybertris preferences.")
+
+
+func _sync_web_language() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.setCybertrisLanguage?.('%s')" % language)
 
 
 func _set_screen() -> void:
@@ -221,6 +230,10 @@ func _activate(step := 1) -> void:
 		"Resume": _open("play")
 		"Main Menu": _home()
 		"Exit": _exit_game()
+		"Language":
+			language = "en" if language == "ko" else "ko"
+			_save()
+			_sync_web_language()
 		"Settings", "Credits", "Controls", "Display", "Sound":
 			_open(OPTIONS[mode][selection].to_lower())
 		"Back": _back()

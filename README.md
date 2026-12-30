@@ -4,6 +4,10 @@ A single-player falling-block arcade game by Sanghyeok Jeong. Music by DavidKBD.
 
 **[웹에서 플레이](https://kveloper.github.io/cybertris/)** · [조작법](#controls)
 
+처음 실행하면 한국어로 표시된다. 타이틀 오른쪽 위의 **ENGLISH / 한국어** 버튼으로 언어를 전환한다. 키보드에서는 게임 시작이 선택된 상태에서 ↑를 누른 뒤 Enter를 누른다. 선택한 언어는 점수와 조작 설정과 함께 저장된다.
+
+Select **ENGLISH** at the top right of the title screen, or press ↑ then Enter from the first menu item. The game remembers your choice.
+
 ## 포털 등록 정보
 
 | 게임 | GitHub 저장소 | 실행 URL |
